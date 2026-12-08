@@ -2,7 +2,8 @@
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
 	"meta": {
 		"title": "Smart Wishlist & Product Waitlist for WooCommerce — Live Preview",
-		"description": "Try Wishlist buttons, social proof counts, and out-of-stock Back-in-Stock Waitlist forms on a pre-populated WooCommerce storefront."
+		"description": "Try Wishlist buttons, social proof counts, and out-of-stock Back-in-Stock Waitlist forms on a pre-populated WooCommerce storefront.",
+		"author": "wpwing"
 	},
 	"preferredVersions": {
 		"php": "8.3",
