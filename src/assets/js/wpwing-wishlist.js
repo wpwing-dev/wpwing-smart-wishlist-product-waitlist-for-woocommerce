@@ -11,6 +11,17 @@
 ( function ( $ ) {
 	'use strict';
 
+	var SYNC_STORAGE_KEY = 'wpwing_wl_wishlist_sync';
+
+	function broadcastWishlistSync( payload ) {
+		try {
+			var message = $.extend( {}, payload, { ts: Date.now() } );
+			localStorage.setItem( SYNC_STORAGE_KEY, JSON.stringify( message ) );
+		} catch ( e ) {
+			// Ignore storage errors (e.g. private browsing / quota exceeded).
+		}
+	}
+
 	$(
 		function () {
 
@@ -159,6 +170,19 @@
 
 							// Always sync every count badge on the page (nav menu, shortcode, header widget).
 							$( '.wpwing-wishlist-count' ).text( res.data.count );
+
+							broadcastWishlistSync(
+								{
+									type          : 'toggle',
+									product_id    : parseInt( $btn.data( 'product-id' ), 10 ) || 0,
+									variation_id  : parseInt( $btn.data( 'variation-id' ), 10 ) || 0,
+									in_wishlist   : 'added' === res.data.action ? 1 : 0,
+									label         : res.data.label,
+									icon          : res.data.icon || null,
+									count         : res.data.count,
+									product_count : typeof res.data.product_count !== 'undefined' ? res.data.product_count : null,
+								}
+							);
 						}
 					).fail(
 						function () {
@@ -332,6 +356,12 @@
 									'<p class="wpwing-wishlist-empty">' + wpwingWl.emptyWishlist + '</p>'
 								);
 								$( '.wpwing-wishlist-count' ).text( '0' );
+								broadcastWishlistSync(
+									{
+										type  : 'clear',
+										count : 0,
+									}
+								);
 							} else {
 								$btn.prop( 'disabled', false ).text( wpwingWl.clearWishlist || 'Clear wishlist' );
 								alert( res.data && res.data.message ? res.data.message : wpwingWl.networkError );
@@ -435,6 +465,19 @@
 									}
 
 									$( '.wpwing-wishlist-count' ).text( res.data.count );
+
+									broadcastWishlistSync(
+										{
+											type          : 'toggle',
+											product_id    : parseInt( productId, 10 ) || 0,
+											variation_id  : parseInt( $toggle.data( 'variation-id' ), 10 ) || 0,
+											in_wishlist   : res.data.in_wishlist ? 1 : 0,
+											label         : res.data.label,
+											icon          : res.data.icon || null,
+											count         : res.data.count,
+											product_count : typeof res.data.product_count !== 'undefined' ? res.data.product_count : null,
+										}
+									);
 								}
 							);
 						}
@@ -515,6 +558,91 @@
 					);
 				}
 			}
+
+			// Cross-tab real-time synchronization via browser storage events.
+			window.addEventListener(
+				'storage',
+				function ( event ) {
+					if ( SYNC_STORAGE_KEY !== event.key || ! event.newValue ) {
+						return;
+					}
+
+					var data;
+					try {
+						data = JSON.parse( event.newValue );
+					} catch ( e ) {
+						return;
+					}
+
+					if ( ! data || ! data.type ) {
+						return;
+					}
+
+					if ( typeof data.count !== 'undefined' ) {
+						$( '.wpwing-wishlist-count' ).text( data.count );
+					}
+
+					if ( 'toggle' === data.type ) {
+						var targetPid = parseInt( data.product_id, 10 ) || 0;
+						var targetVid = parseInt( data.variation_id, 10 ) || 0;
+
+						$( '.wpwing-wishlist-toggle' ).each(
+							function () {
+								var $toggle = $( this );
+								var pid     = parseInt( $toggle.data( 'product-id' ), 10 ) || 0;
+								var vid     = parseInt( $toggle.data( 'variation-id' ), 10 ) || 0;
+
+								if ( pid !== targetPid || vid !== targetVid ) {
+									return;
+								}
+
+								var $row = $toggle.closest( '.wpwing-wishlist-row' );
+								if ( $row.length ) {
+									if ( ! data.in_wishlist ) {
+										var $tbody = $row.closest( 'tbody' );
+										$row.remove();
+										if ( 0 === $tbody.find( 'tr' ).length ) {
+											$( '.wpwing-wishlist-bulk-actions' ).remove();
+											$tbody.closest( 'table' ).replaceWith(
+												'<p class="wpwing-wishlist-empty">' + wpwingWl.emptyWishlist + '</p>'
+											);
+										} else {
+											updateWishlistTotal();
+											updateBulkButtonText();
+										}
+									}
+								} else if ( data.label ) {
+									updateButtonState( $toggle, data.label, data.icon, data.in_wishlist ? 1 : 0 );
+								}
+							}
+						);
+
+						if ( null !== data.product_count && typeof data.product_count !== 'undefined' ) {
+							$( '.wpwing-wishlist-product-count[data-product-id="' + targetPid + '"]' ).each(
+								function () {
+									updateProductCountBadge( $( this ), data.product_count );
+								}
+							);
+						}
+					} else if ( 'clear' === data.type ) {
+						var $table = $( '.wpwing-wishlist-table' );
+						if ( $table.length ) {
+							$( '.wpwing-wishlist-bulk-actions' ).remove();
+							$table.replaceWith(
+								'<p class="wpwing-wishlist-empty">' + wpwingWl.emptyWishlist + '</p>'
+							);
+						}
+
+						var addLabel  = wpwingWl.wishlistBtnAdd || 'Add to Wishlist';
+						var emptyIcon = wpwingWl.wishlistIconEmpty || null;
+						$( '.wpwing-wishlist-toggle[data-in-wishlist="1"]' ).each(
+							function () {
+								updateButtonState( $( this ), addLabel, emptyIcon, 0 );
+							}
+						);
+					}
+				}
+			);
 
 		}
 	);

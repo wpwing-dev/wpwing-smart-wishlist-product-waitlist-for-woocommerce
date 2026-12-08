@@ -165,4 +165,29 @@ test.describe('Wishlist toggle button', () => {
       await setWishlistSetting(page, 'wishlist_count_threshold', '2');
     }
   });
+
+  test('syncs wishlist button state across browser tabs in real time', async ({ context, page }) => {
+    await login(page, CUSTOMER);
+
+    await page.goto(productUrl(PRODUCTS.wishlist));
+    const tab1Button = page.locator(SINGLE_BUTTON);
+    await expect(tab1Button).toHaveAttribute('aria-pressed', 'false');
+
+    const tab2 = await context.newPage();
+    await tab2.goto(productUrl(PRODUCTS.wishlist));
+    const tab2Button = tab2.locator(SINGLE_BUTTON);
+    await expect(tab2Button).toHaveAttribute('aria-pressed', 'false');
+
+    // Toggle on in tab 1 -> tab 2 updates without reload.
+    await tab1Button.click();
+    await expect(tab1Button).toHaveAttribute('aria-pressed', 'true');
+    await expect(tab2Button).toHaveAttribute('aria-pressed', 'true');
+
+    // Toggle off in tab 2 -> tab 1 updates without reload.
+    await tab2Button.click();
+    await expect(tab2Button).toHaveAttribute('aria-pressed', 'false');
+    await expect(tab1Button).toHaveAttribute('aria-pressed', 'false');
+
+    await tab2.close();
+  });
 });

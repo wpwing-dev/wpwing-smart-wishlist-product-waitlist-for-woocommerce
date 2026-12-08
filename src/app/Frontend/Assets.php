@@ -114,6 +114,8 @@ class Assets {
 				'savedBySingular'      => __( 'saved by %d shopper', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ),
 				/* translators: %d: number of shoppers who added product to wishlist */
 				'savedByPlural'        => __( 'saved by %d shoppers', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ),
+				'wishlistBtnAdd'       => Settings::wishlist_btn_add(),
+				'wishlistIconEmpty'    => Settings::wishlist_icon_symbol( Settings::wishlist_icon_shape(), false ),
 			)
 		);
 	}

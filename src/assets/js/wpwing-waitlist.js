@@ -91,6 +91,40 @@
 				}
 			);
 
+			// Cross-tab synchronization for the [wpwing_waitlist] shortcode table.
+			window.addEventListener(
+				'storage',
+				function ( event ) {
+					if ( ! event.key || 0 !== event.key.indexOf( 'wpwing_wl_joined_' ) ) {
+						return;
+					}
+					var parts = event.key.replace( 'wpwing_wl_joined_', '' ).split( '_' );
+					if ( 2 !== parts.length ) {
+						return;
+					}
+					var syncPid = parts[ 0 ];
+					var syncVid = parts[ 1 ];
+
+					if ( null === event.newValue ) {
+						$( '.wpwing-waitlist-view-leave' ).each(
+							function () {
+								var $leaveBtn = $( this );
+								var rowPid    = String( $leaveBtn.data( 'product-id' ) );
+								var rowVid    = String( $leaveBtn.data( 'variation-id' ) || '0' );
+								if ( rowPid === syncPid && rowVid === syncVid ) {
+									var $row   = $leaveBtn.closest( '.wpwing-waitlist-row' );
+									var $table = $leaveBtn.closest( '.wpwing-waitlist-table' );
+									$row.remove();
+									if ( ! $table.find( '.wpwing-waitlist-row' ).length ) {
+										$table.replaceWith( '<p class="wpwing-waitlist-empty">' + wpwingWl.emptyWaitlist + '</p>' );
+									}
+								}
+							}
+						);
+					}
+				}
+			);
+
 			var $container    = $( '.wpwing-waitlist-form' );
 			var $form         = $container.find( '.wpwing-waitlist-fields' );
 			var $joined       = $container.find( '.wpwing-waitlist-joined' );
@@ -414,6 +448,28 @@
 					showFormState();
 					if ( isPopupPreset ) {
 						closeModal();
+					}
+				}
+			);
+
+			// Cross-tab synchronization for product waitlist forms.
+			window.addEventListener(
+				'storage',
+				function ( event ) {
+					if ( ! event.key || 0 !== event.key.indexOf( 'wpwing_wl_joined_' ) ) {
+						return;
+					}
+					var currentVid = String( $form.find( '.wpwing-variation-id' ).val() || '0' );
+					if ( event.key !== storageKey( productId, currentVid ) ) {
+						return;
+					}
+					if ( '1' === event.newValue ) {
+						showJoinedState();
+						if ( isPopupPreset ) {
+							closeModal();
+						}
+					} else if ( null === event.newValue ) {
+						showFormState();
 					}
 				}
 			);

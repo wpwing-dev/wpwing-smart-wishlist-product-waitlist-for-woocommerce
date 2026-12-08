@@ -3,7 +3,7 @@ Contributors:      wpwing
 Tags:              wishlist, waitlist, back in stock, woocommerce, save for later
 Requires at least: 6.4
 Tested up to:      7.1
-Stable tag:        1.5.0
+Stable tag:        1.5.1
 Requires PHP:      8.0
 Requires Plugins:  woocommerce
 License:           GPL-2.0-or-later
@@ -117,6 +117,11 @@ Deleting the plugin via **Plugins → Delete** drops both custom database tables
 9. Waitlist popup modal mode on an out-of-stock product page.
 
 == Changelog ==
+
+= 1.5.1 - 2026-12-08 =
+* New: real-time cross-tab synchronization for wishlist and waitlist state via browser storage events — toggling, clearing, joining, or leaving in one tab updates all other open tabs instantaneously without server requests.
+* Improved: updated Plugins screen documentation links to point directly to the online User Manual and Developer Docs on wpwing.com, and removed the obsolete bundled offline HTML copy to keep the plugin package lighter.
+* Improved: added WordPress Playground Live Preview blueprint (`assets/blueprints/blueprint.json`) with pre-seeded in-stock, out-of-stock, and variable sample products for instant browser testing.
 
 = 1.5.0 - 2026-11-24 =
 * New: Fair Sending inventory allocation (FIFO) for limited restocks — notify only as many subscribers as units restocked, keeping remaining shoppers on the waitlist for future shipments.

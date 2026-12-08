@@ -44,7 +44,7 @@ class AdminMenu {
 	}
 
 	/**
-	 * Append a Documentation link to this plugin's row on the Plugins screen.
+	 * Append User Manual and Developer Docs links to this plugin's row on the Plugins screen.
 	 *
 	 * @param string[] $links Existing meta links for the plugin row.
 	 * @param string   $file  Plugin basename being rendered.
@@ -54,8 +54,11 @@ class AdminMenu {
 		if ( plugin_basename( WPWING_WL_FILE ) !== $file ) {
 			return $links;
 		}
-		$links[] = '<a href="' . esc_url( WPWING_WL_URL . 'docs/index.html' ) . '" target="_blank" rel="noopener noreferrer">'
-			. esc_html__( 'Documentation', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' )
+		$links[] = '<a href="' . esc_url( 'https://wpwing.com/docs/smart-wishlist-product-waitlist/' ) . '" target="_blank" rel="noopener noreferrer">'
+			. esc_html__( 'User Manual', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' )
+			. '</a>';
+		$links[] = '<a href="' . esc_url( 'https://wpwing.com/docs/smart-wishlist-product-waitlist/developer/' ) . '" target="_blank" rel="noopener noreferrer">'
+			. esc_html__( 'Developer Docs', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' )
 			. '</a>';
 		return $links;
 	}
