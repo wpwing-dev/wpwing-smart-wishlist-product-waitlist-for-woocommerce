@@ -93,10 +93,10 @@ $wpwing_wl_share_url      = isset( $wpwing_wl_share_url ) ? (string) $wpwing_wl_
 					</td>
 					<td class="wpwing-wishlist-col-price"><?php echo wp_kses_post( wc_price( $wpwing_wl_price ) ); ?></td>
 					<td class="wpwing-wishlist-col-stock">
-						<?php if ( $wpwing_wl_in_stock ) : ?>
-							<span class="wpwing-stock-status wpwing-in-stock"><?php esc_html_e( 'In Stock', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></span>
-						<?php elseif ( $wpwing_wl_backord ) : ?>
+						<?php if ( $wpwing_wl_backord ) : ?>
 							<span class="wpwing-stock-status wpwing-on-backorder"><?php esc_html_e( 'On Backorder', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></span>
+						<?php elseif ( $wpwing_wl_in_stock ) : ?>
+							<span class="wpwing-stock-status wpwing-in-stock"><?php esc_html_e( 'In Stock', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></span>
 						<?php else : ?>
 							<span class="wpwing-stock-status wpwing-out-of-stock"><?php esc_html_e( 'Out of Stock', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></span>
 						<?php endif; ?>

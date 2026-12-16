@@ -81,7 +81,10 @@ class AdminEmailLogs {
 		check_admin_referer( 'wpwing_wl_bulk_delete_logs' );
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing
-		$action  = sanitize_text_field( wp_unslash( $_POST['action2'] ?? $_POST['action'] ?? '' ) );
+		$action = isset( $_POST['bulk_action'] ) ? sanitize_text_field( wp_unslash( $_POST['bulk_action'] ) ) : '';
+		if ( '' === $action || '-1' === $action ) {
+			$action = isset( $_POST['bulk_action2'] ) ? sanitize_text_field( wp_unslash( $_POST['bulk_action2'] ) ) : '';
+		}
 		$log_ids = isset( $_POST['log_ids'] ) && is_array( $_POST['log_ids'] )
 			? array_filter( array_map( 'absint', wp_unslash( $_POST['log_ids'] ) ) )
 			: array();
@@ -291,7 +294,7 @@ class AdminEmailLogs {
 						<label for="bulk-action-selector-top" class="screen-reader-text">
 							<?php esc_html_e( 'Select bulk action', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?>
 						</label>
-						<select name="action" id="bulk-action-selector-top">
+						<select name="bulk_action" id="bulk-action-selector-top">
 							<option value="-1"><?php esc_html_e( 'Bulk actions', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></option>
 							<option value="delete"><?php esc_html_e( 'Delete', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></option>
 						</select>
@@ -403,7 +406,7 @@ class AdminEmailLogs {
 						<label for="bulk-action-selector-bottom" class="screen-reader-text">
 							<?php esc_html_e( 'Select bulk action', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?>
 						</label>
-						<select name="action2" id="bulk-action-selector-bottom">
+						<select name="bulk_action2" id="bulk-action-selector-bottom">
 							<option value="-1"><?php esc_html_e( 'Bulk actions', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></option>
 							<option value="delete"><?php esc_html_e( 'Delete', 'wpwing-smart-wishlist-product-waitlist-for-woocommerce' ); ?></option>
 						</select>

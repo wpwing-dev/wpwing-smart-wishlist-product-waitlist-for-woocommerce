@@ -49,6 +49,8 @@ class WaitlistController {
 	public function register(): void {
 		add_action( 'woocommerce_product_set_stock', array( $this, 'on_stock_changed' ) );
 		add_action( 'woocommerce_variation_set_stock', array( $this, 'on_stock_changed' ) );
+		add_action( 'woocommerce_product_set_stock_status', array( $this, 'on_stock_status_changed' ), 10, 3 );
+		add_action( 'woocommerce_variation_set_stock_status', array( $this, 'on_stock_status_changed' ), 10, 3 );
 		add_action( 'wpwing_wl_process_restock_queue', array( $this, 'process_restock_queue' ), 10, 4 );
 		add_action( 'wpwing_wl_retry_restock_email', array( $this, 'retry_restock_email' ), 10, 2 );
 		add_action( 'wp_ajax_wpwing_wl_join_waitlist', array( $this, 'ajax_join_waitlist' ) );
@@ -92,6 +94,29 @@ class WaitlistController {
 		}
 
 		as_schedule_single_action( time(), 'wpwing_wl_process_restock_queue', $args, 'wpwing-wl-queue' );
+	}
+
+	/**
+	 * Handle stock status changes when "Manage stock" is disabled.
+	 *
+	 * @param int              $product_id   Product or variation ID.
+	 * @param string           $stock_status New stock status.
+	 * @param \WC_Product|null $product     Optional product object passed by WooCommerce.
+	 */
+	public function on_stock_status_changed( int $product_id, string $stock_status, $product = null ): void {
+		if ( 'instock' !== $stock_status ) {
+			return;
+		}
+
+		if ( ! $product instanceof \WC_Product ) {
+			$product = wc_get_product( $product_id );
+		}
+
+		if ( ! $product instanceof \WC_Product ) {
+			return;
+		}
+
+		$this->on_stock_changed( $product );
 	}
 
 	/**
@@ -770,31 +795,28 @@ class WaitlistController {
 	}
 
 	/**
-	 * Best-effort client IP. Checks Cloudflare (HTTP_CF_CONNECTING_IP),
-	 * forwarded proxies (HTTP_X_FORWARDED_FOR), and falls back to REMOTE_ADDR.
-	 * Returns a string suitable for hashing into a transient key.
+	 * Resolve client IP from REMOTE_ADDR, with an opt-in filter for trusted reverse proxies.
 	 */
 	private function get_client_ip(): string {
-		$headers = array(
-			'HTTP_CF_CONNECTING_IP',
-			'HTTP_X_FORWARDED_FOR',
-			'REMOTE_ADDR',
-		);
+		$ip = 'unknown';
 
-		foreach ( $headers as $header ) {
-			if ( ! empty( $_SERVER[ $header ] ) ) {
-				$raw = sanitize_text_field( wp_unslash( $_SERVER[ $header ] ) );
-				// In X-Forwarded-For, the client IP is the first entry in a comma-separated list.
-				$parts     = explode( ',', $raw );
-				$ip        = trim( $parts[0] );
-				$validated = filter_var( $ip, FILTER_VALIDATE_IP );
-				if ( false !== $validated ) {
-					return $validated;
-				}
+		if ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
+			$raw       = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+			$validated = filter_var( trim( $raw ), FILTER_VALIDATE_IP );
+			if ( false !== $validated ) {
+				$ip = $validated;
 			}
 		}
 
-		return 'unknown';
+		$filtered = apply_filters( 'wpwing_wl_client_ip', $ip );
+		if ( is_string( $filtered ) ) {
+			$validated = filter_var( trim( $filtered ), FILTER_VALIDATE_IP );
+			if ( false !== $validated ) {
+				return $validated;
+			}
+		}
+
+		return $ip;
 	}
 
 	/**
