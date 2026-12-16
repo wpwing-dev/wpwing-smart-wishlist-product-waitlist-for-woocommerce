@@ -28,6 +28,14 @@ class AdminSettings {
 	public function register(): void {
 		add_action( 'admin_menu', array( $this, 'register_submenu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_filter( 'option_page_capability_' . self::OPTION_GROUP, array( $this, 'settings_page_capability' ) );
+	}
+
+	/**
+	 * Allow Shop Managers (manage_woocommerce) to save plugin settings via options.php.
+	 */
+	public function settings_page_capability(): string {
+		return 'manage_woocommerce';
 	}
 
 	/**

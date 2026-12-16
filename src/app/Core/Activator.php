@@ -7,6 +7,8 @@
 
 namespace WPWing\WishlistWaitlist\Core;
 
+use WPWing\WishlistWaitlist\Frontend\MyAccount;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -41,6 +43,7 @@ class Activator {
 
 		self::schedule_pending_restock_jobs();
 
+		( new MyAccount() )->add_endpoint();
 		\flush_rewrite_rules();
 	}
 

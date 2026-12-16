@@ -126,11 +126,32 @@ class WaitlistControllerTest extends TestCase {
 		$this->assertFalse( $this->controller->verify_captcha( 'invalid-turnstile-token' ) );
 	}
 
-	public function test_verify_captcha_extracts_cloudflare_client_ip(): void {
+	public function test_verify_captcha_defaults_to_remote_addr_ignoring_spoofed_headers(): void {
 		global $wpwing_test_remote_post_response, $wpwing_test_remote_post_calls;
 
 		$_SERVER['HTTP_CF_CONNECTING_IP'] = '203.0.113.50';
+		$_SERVER['HTTP_X_FORWARDED_FOR']  = '198.51.100.22, 10.0.0.1';
 		$_SERVER['REMOTE_ADDR']           = '192.0.2.1';
+
+		update_option( 'wpwing_wl_captcha_provider', 'turnstile' );
+		update_option( 'wpwing_wl_captcha_secret_key', 'cf-secret' );
+
+		$wpwing_test_remote_post_response = array(
+			'body' => (string) json_encode( array( 'success' => true ) ),
+		);
+
+		$this->controller->verify_captcha( 'token' );
+
+		$this->assertSame( '192.0.2.1', $wpwing_test_remote_post_calls[0]['args']['body']['remoteip'] );
+	}
+
+	public function test_verify_captcha_allows_opt_in_client_ip_filter(): void {
+		global $wpwing_test_remote_post_response, $wpwing_test_remote_post_calls, $wpwing_test_filters;
+
+		$_SERVER['REMOTE_ADDR']                   = '192.0.2.1';
+		$wpwing_test_filters['wpwing_wl_client_ip'] = static function (): string {
+			return '203.0.113.50';
+		};
 
 		update_option( 'wpwing_wl_captcha_provider', 'turnstile' );
 		update_option( 'wpwing_wl_captcha_secret_key', 'cf-secret' );
@@ -144,21 +165,28 @@ class WaitlistControllerTest extends TestCase {
 		$this->assertSame( '203.0.113.50', $wpwing_test_remote_post_calls[0]['args']['body']['remoteip'] );
 	}
 
-	public function test_verify_captcha_extracts_first_ip_from_forwarded_for(): void {
-		global $wpwing_test_remote_post_response, $wpwing_test_remote_post_calls;
+	public function test_on_stock_status_changed_schedules_queue_when_instock(): void {
+		global $wpwing_test_as_scheduled_actions;
 
-		$_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.22, 10.0.0.1, 172.16.0.2';
+		$wpwing_test_as_scheduled_actions = array();
+		$product                          = new WC_Product( 55, 'simple', true, 0, false, null );
 
-		update_option( 'wpwing_wl_captcha_provider', 'turnstile' );
-		update_option( 'wpwing_wl_captcha_secret_key', 'cf-secret' );
+		$this->controller->on_stock_status_changed( 55, 'instock', $product );
 
-		$wpwing_test_remote_post_response = array(
-			'body' => (string) json_encode( array( 'success' => true ) ),
-		);
+		$this->assertCount( 1, $wpwing_test_as_scheduled_actions );
+		$this->assertSame( 'wpwing_wl_process_restock_queue', $wpwing_test_as_scheduled_actions[0]['hook'] );
+		$this->assertSame( array( 55, 0, 0, 0 ), $wpwing_test_as_scheduled_actions[0]['args'] );
+	}
 
-		$this->controller->verify_captcha( 'token' );
+	public function test_on_stock_status_changed_ignores_outofstock(): void {
+		global $wpwing_test_as_scheduled_actions;
 
-		$this->assertSame( '198.51.100.22', $wpwing_test_remote_post_calls[0]['args']['body']['remoteip'] );
+		$wpwing_test_as_scheduled_actions = array();
+		$product                          = new WC_Product( 55, 'simple', false, 0, false, null );
+
+		$this->controller->on_stock_status_changed( 55, 'outofstock', $product );
+
+		$this->assertEmpty( $wpwing_test_as_scheduled_actions );
 	}
 
 	public function test_process_restock_queue_fair_sending_stops_when_quota_exhausted(): void {

@@ -33,6 +33,7 @@ class GdprHandlerTest extends TestCase {
 		$this->assertArrayHasKey( 'existing', $exporters );
 		$this->assertSame( array( $handler, 'export_waitlist' ), $exporters['wpwing-wl-waitlist']['callback'] );
 		$this->assertSame( array( $handler, 'export_wishlist' ), $exporters['wpwing-wl-wishlist']['callback'] );
+		$this->assertSame( array( $handler, 'export_email_logs' ), $exporters['wpwing-wl-email-logs']['callback'] );
 	}
 
 	public function test_register_erasers_adds_both_callbacks_without_dropping_existing(): void {
@@ -42,6 +43,7 @@ class GdprHandlerTest extends TestCase {
 		$this->assertArrayHasKey( 'existing', $erasers );
 		$this->assertSame( array( $handler, 'erase_waitlist' ), $erasers['wpwing-wl-waitlist']['callback'] );
 		$this->assertSame( array( $handler, 'erase_wishlist' ), $erasers['wpwing-wl-wishlist']['callback'] );
+		$this->assertSame( array( $handler, 'erase_email_logs' ), $erasers['wpwing-wl-email-logs']['callback'] );
 	}
 
 	public function test_export_waitlist_shapes_rows_and_marks_unnotified_entries(): void {
@@ -161,5 +163,52 @@ class GdprHandlerTest extends TestCase {
 
 		$this->assertSame( 4, $result['items_removed'] );
 		$this->assertSame( array( 'user_id' => 42 ), $wpdb->deleted_calls[0]['where'] );
+	}
+
+	public function test_export_email_logs_shapes_rows(): void {
+		global $wpdb;
+		$wpdb->results = array(
+			(object) array(
+				'id'           => 11,
+				'product_id'   => 33,
+				'variation_id' => 4,
+				'email'        => 'customer@example.com',
+				'status'       => 'sent',
+				'sent_at'      => '2026-03-01 12:00:00',
+			),
+		);
+
+		$result = ( new GdprHandler() )->export_email_logs( 'customer@example.com' );
+
+		$this->assertTrue( $result['done'] );
+		$this->assertCount( 1, $result['data'] );
+		$this->assertSame( 'wpwing-wl-email-logs', $result['data'][0]['group_id'] );
+		$this->assertSame( 'wpwing-wl-email-logs-11', $result['data'][0]['item_id'] );
+
+		$fields = $this->pluck( $result['data'][0]['data'] );
+		$this->assertSame( 33, $fields['Product ID'] );
+		$this->assertSame( 4, $fields['Variation ID'] );
+		$this->assertSame( 'customer@example.com', $fields['Email'] );
+		$this->assertSame( 'sent', $fields['Status'] );
+		$this->assertSame( '2026-03-01 12:00:00', $fields['Sent at'] );
+	}
+
+	public function test_erase_email_logs_deletes_by_email_and_reports_the_removed_count(): void {
+		global $wpdb;
+		$wpdb->delete_return = 3;
+
+		$result = ( new GdprHandler() )->erase_email_logs( 'customer@example.com' );
+
+		$this->assertSame(
+			array(
+				'items_removed'  => 3,
+				'items_retained' => 0,
+				'messages'       => array(),
+				'done'           => true,
+			),
+			$result
+		);
+		$this->assertSame( 'wp_wpwing_wl_email_logs', $wpdb->deleted_calls[0]['table'] );
+		$this->assertSame( array( 'email' => 'customer@example.com' ), $wpdb->deleted_calls[0]['where'] );
 	}
 }

@@ -400,7 +400,6 @@
 								$leaveMsg
 									.text( res.data.message )
 									.attr( 'class', 'wpwing-waitlist-leave-message wpwing-wl-error' );
-								$btn.prop( 'disabled', false );
 							}
 						}
 					).fail(
@@ -408,6 +407,9 @@
 							$leaveMsg
 								.text( wpwingWl.networkError )
 								.attr( 'class', 'wpwing-waitlist-leave-message wpwing-wl-error' );
+						}
+					).always(
+						function () {
 							$btn.prop( 'disabled', false );
 						}
 					);

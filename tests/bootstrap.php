@@ -186,6 +186,57 @@ if ( ! function_exists( 'sanitize_email' ) ) {
 	}
 }
 
+if ( ! class_exists( 'WC_Product' ) ) {
+	class WC_Product {
+		protected int $id;
+		protected int $parent_id;
+		protected string $type;
+		protected bool $in_stock;
+		protected bool $managing_stock;
+		protected ?int $stock_quantity;
+
+		public function __construct(
+			int $id = 1,
+			string $type = 'simple',
+			bool $in_stock = true,
+			int $parent_id = 0,
+			bool $managing_stock = false,
+			?int $stock_quantity = null
+		) {
+			$this->id             = $id;
+			$this->type           = $type;
+			$this->in_stock       = $in_stock;
+			$this->parent_id      = $parent_id;
+			$this->managing_stock = $managing_stock;
+			$this->stock_quantity = $stock_quantity;
+		}
+
+		public function get_id(): int {
+			return $this->id;
+		}
+
+		public function get_parent_id(): int {
+			return $this->parent_id;
+		}
+
+		public function is_type( string $type ): bool {
+			return $this->type === $type;
+		}
+
+		public function is_in_stock(): bool {
+			return $this->in_stock;
+		}
+
+		public function managing_stock(): bool {
+			return $this->managing_stock;
+		}
+
+		public function get_stock_quantity(): ?int {
+			return $this->stock_quantity;
+		}
+	}
+}
+
 if ( ! function_exists( 'wc_get_product' ) ) {
 	function wc_get_product( $product_id ) {
 		return new class {

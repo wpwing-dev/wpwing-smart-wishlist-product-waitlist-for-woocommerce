@@ -378,51 +378,64 @@
 
 			// Variable products: sync data-variation-id with the selected variation and
 			// fetch the real wishlist state for that variation via a lightweight AJAX check.
-			var $wishlistBtn = $( '.wpwing-wishlist-toggle' );
-			var initialLabel = $wishlistBtn.attr( 'aria-label' );
-			var initialState = 'true' === $wishlistBtn.attr( 'aria-pressed' );
+			$( '.variations_form' ).each(
+				function () {
+					var $form     = $( this );
+					var productId = parseInt( $form.data( 'product_id' ) || $form.find( 'input[name="product_id"]' ).val(), 10 ) || 0;
+					if ( ! productId ) {
+						return;
+					}
 
-			$( '.variations_form' )
-			.on(
-				'found_variation',
-				function ( e, variation ) {
-					var newVariationId = variation.variation_id || 0;
+					var $wishlistBtn = $( '.wpwing-wishlist-toggle[data-product-id="' + productId + '"]' );
+					if ( ! $wishlistBtn.length ) {
+						return;
+					}
 
-					$wishlistBtn
-						.data( 'variation-id', newVariationId )
-						.attr( 'data-variation-id', newVariationId );
+					var initialLabel = $wishlistBtn.attr( 'aria-label' );
+					var initialState = 'true' === $wishlistBtn.attr( 'aria-pressed' );
 
-					$.post(
-						wpwingWl.ajaxUrl,
-						{
-							action       : 'wpwing_wl_wishlist_check',
-							nonce        : wpwingWl.wishlistNonce,
-							product_id   : $wishlistBtn.data( 'product-id' ),
-							variation_id : newVariationId,
-						},
-						function ( res ) {
-							if ( res.success ) {
-								updateButtonState( $wishlistBtn, res.data.label, res.data.icon, res.data.in_wishlist );
-								if ( typeof res.data.product_count !== 'undefined' ) {
-									var pId = $wishlistBtn.data( 'product-id' );
-									$( '.wpwing-wishlist-product-count[data-product-id="' + pId + '"]' ).each(
-										function () {
-											updateProductCountBadge( $( this ), res.data.product_count );
+					$form
+					.on(
+						'found_variation',
+						function ( e, variation ) {
+							var newVariationId = variation.variation_id || 0;
+
+							$wishlistBtn
+								.data( 'variation-id', newVariationId )
+								.attr( 'data-variation-id', newVariationId );
+
+							$.post(
+								wpwingWl.ajaxUrl,
+								{
+									action       : 'wpwing_wl_wishlist_check',
+									nonce        : wpwingWl.wishlistNonce,
+									product_id   : productId,
+									variation_id : newVariationId,
+								},
+								function ( res ) {
+									if ( res.success ) {
+										updateButtonState( $wishlistBtn, res.data.label, res.data.icon, res.data.in_wishlist );
+										if ( typeof res.data.product_count !== 'undefined' ) {
+											$( '.wpwing-wishlist-product-count[data-product-id="' + productId + '"]' ).each(
+												function () {
+													updateProductCountBadge( $( this ), res.data.product_count );
+												}
+											);
 										}
-									);
+									}
 								}
-							}
+							);
+						}
+					)
+					.on(
+						'reset_data',
+						function () {
+							$wishlistBtn
+								.data( 'variation-id', 0 )
+								.attr( 'data-variation-id', 0 );
+							updateButtonState( $wishlistBtn, initialLabel, null, initialState );
 						}
 					);
-				}
-			)
-			.on(
-				'reset_data',
-				function () {
-					$wishlistBtn
-						.data( 'variation-id', 0 )
-						.attr( 'data-variation-id', 0 );
-					updateButtonState( $wishlistBtn, initialLabel, null, initialState );
 				}
 			);
 

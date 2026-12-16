@@ -1,9 +1,9 @@
 === Smart Wishlist & Product Waitlist for WooCommerce ===
-Contributors:      wpwing
+Contributors:      wpwing, voboghure
 Tags:              wishlist, waitlist, back in stock, woocommerce, save for later
 Requires at least: 6.4
-Tested up to:      7.1
-Stable tag:        1.5.1
+Tested up to:      7.2
+Stable tag:        1.5.2
 Requires PHP:      8.0
 Requires Plugins:  woocommerce
 License:           GPL-2.0-or-later
@@ -117,6 +117,19 @@ Deleting the plugin via **Plugins → Delete** drops both custom database tables
 9. Waitlist popup modal mode on an out-of-stock product page.
 
 == Changelog ==
+
+= 1.5.2 - 16/12/2026 =
+* Fix: admin Email Logs bulk delete now uses dedicated bulk_action/bulk_action2 fields so the form action is not overwritten.
+* Fix: waitlist restock notifications now trigger on stock status changes even when WooCommerce "Manage stock" is disabled.
+* Fix: Shop Managers with the manage_woocommerce capability can now save plugin settings without hitting a 403 error.
+* Fix: scoped variable product wishlist toggle JS to the matching product ID so Related and Upsell product buttons are unaffected.
+* Fix: re-enabled the "Remove me from waitlist" button after leaving so re-joining without a page refresh keeps the button usable.
+* Fix: registered the My Account wishlist endpoint before flushing rewrite rules on activation to prevent 404 errors on fresh installs.
+* Fix: corrected stock status badge branch order on the wishlist page so "On Backorder" items display properly.
+* Security: hardened waitlist rate-limit client IP detection to default to REMOTE_ADDR with an opt-in wpwing_wl_client_ip filter for reverse proxies.
+* Privacy: added waitlist email logs to the WordPress GDPR personal data exporter and eraser.
+* Accessibility: restored :focus-visible outline on the waitlist modal close button, darkened wishlist accent green to #167a5e for WCAG AA contrast, and respected prefers-reduced-motion.
+* Tested up to WordPress 7.2.
 
 = 1.5.1 - 2026-12-08 =
 * New: real-time cross-tab synchronization for wishlist and waitlist state via browser storage events — toggling, clearing, joining, or leaving in one tab updates all other open tabs instantaneously without server requests.
