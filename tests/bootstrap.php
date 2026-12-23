@@ -287,6 +287,22 @@ if ( ! function_exists( 'home_url' ) ) {
 	}
 }
 
+if ( ! function_exists( 'admin_url' ) ) {
+	function admin_url( $path = '' ) {
+		return 'https://example.test/wp-admin/' . ltrim( (string) $path, '/' );
+	}
+}
+
+if ( ! function_exists( 'current_user_can' ) ) {
+	function current_user_can( $capability ) {
+		global $wpwing_test_current_user_can;
+		if ( null === $wpwing_test_current_user_can ) {
+			return true;
+		}
+		return (bool) $wpwing_test_current_user_can;
+	}
+}
+
 if ( ! function_exists( 'esc_url_raw' ) ) {
 	function esc_url_raw( $url ) {
 		return $url;
@@ -483,13 +499,21 @@ if ( ! function_exists( 'wp_remote_retrieve_body' ) ) {
  */
 class FakeWpdb {
 	public string $prefix = 'wp_';
+	public string $posts = 'wp_posts';
 	public array $results = array();
+	public $var_return = '1';
 	public $delete_return = 0;
 	public array $deleted_calls = array();
 	public array $updated_calls = array();
 	public array $inserted_calls = array();
+	public array $prepared_calls = array();
+	public int $get_results_count = 0;
 
 	public function prepare( $query, ...$args ) {
+		$this->prepared_calls[] = array(
+			'query' => $query,
+			'args'  => $args,
+		);
 		return $query;
 	}
 
@@ -498,11 +522,12 @@ class FakeWpdb {
 	}
 
 	public function get_results( $query ) {
+		++$this->get_results_count;
 		return $this->results;
 	}
 
 	public function get_var( $query = null, $x = 0, $y = 0 ) {
-		return '1';
+		return $this->var_return;
 	}
 
 	public function update( $table, $data, $where, $format = null, $where_format = null ) {

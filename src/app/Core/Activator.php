@@ -92,6 +92,8 @@ class Activator {
 			KEY product_var (product_id, variation_id),
 			KEY email_status (email, status),
 			KEY status_created (status, created_at),
+			KEY product_status (product_id, status),
+			KEY status_created_product (status, created_at, product_id),
 			KEY user_id (user_id),
 			KEY unsubscribe_token (unsubscribe_token)
 		) ENGINE=InnoDB $charset;";
@@ -112,7 +114,8 @@ class Activator {
 			UNIQUE KEY unique_guest_item (guest_token, product_id, variation_id),
 			KEY user_id (user_id),
 			KEY guest_token (guest_token),
-			KEY product_id (product_id)
+			KEY product_id (product_id),
+			KEY created_product (created_at, product_id)
 		) ENGINE=InnoDB $charset;";
 
 		// Waitlist email logs — per-entry send attempts, outcomes, and error messages.

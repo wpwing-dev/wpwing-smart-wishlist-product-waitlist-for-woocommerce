@@ -3,7 +3,7 @@ Contributors:      wpwing, voboghure
 Tags:              wishlist, waitlist, back in stock, woocommerce, save for later
 Requires at least: 6.4
 Tested up to:      7.2
-Stable tag:        1.5.2
+Stable tag:        1.6.0
 Requires PHP:      8.0
 Requires Plugins:  woocommerce
 License:           GPL-2.0-or-later
@@ -117,6 +117,12 @@ Deleting the plugin via **Plugins → Delete** drops both custom database tables
 9. Waitlist popup modal mode on an out-of-stock product page.
 
 == Changelog ==
+
+= 1.6.0 - 23/12/2026 =
+* New: WordPress Dashboard demand analytics widget ranking Most Wished Products and Highest Demand Waitlist Products over a selectable 7, 30, or 90 day window with quick edit and filter links.
+* New: sortable Wishlist and Active Waitlist count columns on the WooCommerce Products list screen, batch-loaded with zero N+1 queries.
+* New: Product Edit screen "Wishlist & Waitlist Demand" metabox displaying total wishlist saves, active waitlist subscribers, notified count, and direct links to filtered admin screens.
+* Hardening: added covering database indexes on wishlists (`created_product`) and waitlists (`product_status`, `status_created_product`) plus short transient caching with automatic invalidation on wishlist, restock, and product delete events.
 
 = 1.5.2 - 16/12/2026 =
 * Fix: admin Email Logs bulk delete now uses dedicated bulk_action/bulk_action2 fields so the form action is not overwritten.

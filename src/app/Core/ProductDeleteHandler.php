@@ -8,6 +8,8 @@
 
 namespace WPWing\WishlistWaitlist\Core;
 
+use WPWing\WishlistWaitlist\Admin\DemandAnalytics;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -63,5 +65,7 @@ class ProductDeleteHandler {
 				$post_id
 			)
 		);
+
+		DemandAnalytics::invalidate_cache( $post_id );
 	}
 }
